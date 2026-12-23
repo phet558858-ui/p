@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#26337a">
+  <title>PNS Photobooth - ດາວໂຫຼດຮູບ</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #fdfbef; color: #26337a; text-align: center;
+           font: 16px/1.6 "Noto Sans Lao", "Phetsarath OT", "Lao Sangam MN", "Leelawadee UI", sans-serif; }
+    header { padding: 14px 16px 12px; }
+    h1 { margin: 0 0 6px; font-size: 18px; }
+    .ribbon { display: inline-block; padding: 0 15px; color: #222; font-weight: 800; letter-spacing: 1px; border: 2px solid #ae8749; background: #e9cf91; }
+    main { flex: 1; padding: 0 16px 16px; }
+    #photo { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; box-shadow: 0 4px 22px #0003; }
+    #message { max-width: 340px; margin: 48px auto; }
+    footer { position: sticky; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #fdfbeff5; border-top: 1px solid #e5d8bd; }
+    #download { display: block; max-width: 480px; margin: 0 auto; padding: 13px; border-radius: 14px; background: #26337a; color: white; font-size: 20px; font-weight: 800; text-decoration: none; }
+    .hint { max-width: 480px; margin: 7px auto 0; font-size: 12px; line-height: 1.5; color: #5e6573; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ວິທະຍາສາດພາທ່ຽວ ລ້ຽວຊິມທຸກທະວີບ</h1>
+    <span class="ribbon">PHOTOBOOTH</span>
+  </header>
+  <main>
+    <p id="message">ກຳລັງໂຫຼດຮູບ…</p>
+    <img id="photo" alt="ຮູບ Photobooth ຂອງເຈົ້າ" hidden>
+  </main>
+  <footer id="actions" hidden>
+    <a id="download">⬇ ດາວໂຫຼດຮູບ</a>
+    <p class="hint">iPhone: ຖ້າຢາກເກັບໄວ້ໃນແອັບຮູບພາບ ໃຫ້ກົດຄ້າງທີ່ຮູບ ແລ້ວເລືອກ “Save to Photos”.</p>
+  </footer>
+  <script>
+    "use strict";
+    // The link inside the QR looks like  https://.../#cloudname/photoid
+    const message = document.getElementById("message");
+    const photo = document.getElementById("photo");
+    const actions = document.getElementById("actions");
+    const button = document.getElementById("download");
+    let timer = null;
+
+    function load(src, attempt) {
+      message.textContent = attempt ? "ຮູບຍັງບໍ່ພ້ອມ, ກຳລັງລອງໃໝ່…" : "ກຳລັງໂຫຼດຮູບ…";
+      photo.onload = () => { message.hidden = true; photo.hidden = false; actions.hidden = false; };
+      photo.onerror = () => {
+        if (attempt < 24) timer = setTimeout(() => load(src, attempt + 1), 5000);
+        else message.textContent = "ຍັງໂຫຼດຮູບບໍ່ໄດ້. ກວດອິນເຕີເນັດ ແລ້ວສະແກນ QR ໃໝ່ພາຍຫຼັງ.";
+      };
+      photo.src = attempt ? src + "?retry=" + Date.now() : src;
+    }
+
+    function show() {
+      clearTimeout(timer);
+      photo.hidden = true;
+      actions.hidden = true;
+      message.hidden = false;
